@@ -21,6 +21,7 @@ RIEGEL_EXPONENT = 1.06  # standard distance-extrapolation formula
 FALLBACK_PACE_SEC_PER_KM = 390
 MATCH_DISTANCE_RATIO = 0.6  # a run counts for a workout at >=60% of planned distance
 MATCH_DAY_TOLERANCE = 1
+PAIN_PAUSE_RATIONALE = "Training paused after a pain report"
 
 
 def user_today(user: User) -> date:
@@ -165,12 +166,13 @@ def deterministic_turn(
     trigger: str,
     runs: list[Run],
     chat_message: str | None = None,
+    force_pain_pause: bool = False,
 ) -> TurnDraft:
     """The full no-model coach turn: replan, re-predict, explain."""
     today = user_today(user)
     baseline_pace = recent_pace(runs)
     prediction = baseline_prediction(runs, goal)
-    pain_reported = _pain_reported(runs, today) or _text_reports_pain(chat_message)
+    pain_reported = force_pain_pause or has_pain_report(runs, today, chat_message)
     workouts = build_pain_safe_workouts(goal, today) if pain_reported else build_workouts(goal, baseline_pace, today)
     note = _deterministic_note(goal, baseline_pace, prediction, pain_reported)
     chat_reply = None
@@ -216,6 +218,27 @@ def build_pain_safe_workouts(goal: Goal, today: date) -> tuple[WorkoutDraft, ...
     )
 
 
+def has_pain_report(runs: list[Run], today: date, chat_message: str | None = None) -> bool:
+    return _pain_reported(runs, today) or _text_reports_pain(chat_message)
+
+
+def confirms_pain_clearance(text: str | None) -> bool:
+    if not text:
+        return False
+    normalized = text.lower()
+    clearance_phrases = (
+        "no pain",
+        "not in pain",
+        "pain free",
+        "pain-free",
+        "without pain",
+        "pain has cleared",
+        "pain is gone",
+        "pain resolved",
+    )
+    return any(phrase in normalized for phrase in clearance_phrases)
+
+
 def _text_reports_pain(text: str | None) -> bool:
     if not text:
         return False
@@ -227,7 +250,7 @@ def _text_reports_pain(text: str | None) -> bool:
 
 def _deterministic_rationale(trigger: str, pain: bool) -> str:
     if pain:
-        return "Training paused after a pain report — safety comes before progress. Resume only after appropriate clinical guidance."
+        return f"{PAIN_PAUSE_RATIONALE} — safety comes before progress. Resume only after appropriate clinical guidance."
     by_trigger = {
         "initial": "A gradual build with two rest days protects consistency while the long run develops.",
         "run_logged": "Your latest run is folded into the pace baseline; the build stays gradual and rest days hold.",
@@ -255,7 +278,8 @@ def _deterministic_note(goal: Goal, baseline_pace: int, prediction: PredictionDr
     if pain:
         return (
             "You mentioned pain recently — I've paused your training schedule. Pain (not soreness) is a stop sign: "
-            "please have it looked at by a professional before pushing on. I'm a coach, not a doctor."
+            "please have it looked at by a professional before pushing on. When it has cleared, tell your coach so "
+            "your plan can be rebuilt. I'm a coach, not a doctor."
         )
     days_left = max(0, (goal.race_date - date.today()).days)
     return (

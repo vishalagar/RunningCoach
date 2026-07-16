@@ -87,9 +87,20 @@ def run_coach_agent(
     with _lock_for(user.id):
         events = planner.reconcile_workouts(db, user, goal)
         runs = list(db.scalars(select(Run).where(Run.user_id == user.id).order_by(Run.date)).all())
-        draft = _gpt_turn(db, user, goal, trigger, runs, events, chat_message)
+        active_plan = _current_plan(db, goal)
+        keep_pain_pause = bool(
+            active_plan
+            and active_plan.rationale.startswith(planner.PAIN_PAUSE_RATIONALE)
+            and not planner.confirms_pain_clearance(chat_message)
+        )
+        pain_pause_required = keep_pain_pause or planner.has_pain_report(
+            runs, planner.user_today(user), chat_message
+        )
+        draft = None if pain_pause_required else _gpt_turn(db, user, goal, trigger, runs, events, chat_message)
         if draft is None:
-            draft = planner.deterministic_turn(user, goal, trigger, runs, chat_message)
+            draft = planner.deterministic_turn(
+                user, goal, trigger, runs, chat_message, force_pain_pause=pain_pause_required
+            )
         return _persist_turn(db, user, goal, trigger, draft, chat_message, events)
 
 

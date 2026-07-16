@@ -13,6 +13,14 @@ def test_pain_report_pauses_the_deterministic_schedule(client_with_goal):
     assert {workout["workout_type"] for workout in plan["workouts"]} == {"rest"}
     assert all(workout["distance_km"] is None for workout in plan["workouts"])
 
+    follow_up = client_with_goal.post("/api/coach/checkin")
+    assert follow_up.status_code == 200
+    assert {workout["workout_type"] for workout in client_with_goal.get("/api/plan/active").json()["workouts"]} == {"rest"}
+
+    cleared = client_with_goal.post("/api/coach/chat", json={"message": "I am pain-free and cleared to resume."})
+    assert cleared.status_code == 200
+    assert "easy" in {workout["workout_type"] for workout in client_with_goal.get("/api/plan/active").json()["workouts"]}
+
 
 def test_confirm_import_deduplicates_rows_within_one_payload(client_with_goal, monkeypatch, tmp_path):
     monkeypatch.setattr(

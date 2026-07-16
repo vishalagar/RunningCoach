@@ -2,6 +2,8 @@ from datetime import date
 
 
 def test_auth_goal_and_run_create_versioned_turns(client):
+    assert client.get("/").status_code == 200
+    assert client.get("/plan").status_code == 200
     assert client.get("/api/auth/me").status_code == 401
 
     login = client.post("/api/auth/login", json={"email": "runner@test.dev", "name": "Test Runner"})
