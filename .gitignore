@@ -1,0 +1,9 @@
+.conda/
+__pycache__/
+*.py[cod]
+.env
+backend/pacecoach.db
+data/uploads/
+frontend/node_modules/
+frontend/dist/
+

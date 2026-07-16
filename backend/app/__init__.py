@@ -1,0 +1,2 @@
+"""PaceCoach application package."""
+
