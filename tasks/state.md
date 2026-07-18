@@ -29,7 +29,9 @@ This is the single dated handoff for active work. Read
   weather/safety guardrails, and baseline tests were added.
 - **2026-07-18** — resolved plan-less goal recovery and bounded AI calls;
   completed run history/delete consistency, charts, deployment files, groups,
-  protected admin monitoring, account deletion, and documentation cleanup.
+  protected admin monitoring, account deletion, reproducible Admin/Groups
+  sample data, and documentation cleanup. The implementation is captured in
+  `d51abab`.
 
 ## Immediate next steps
 
@@ -40,11 +42,10 @@ This is the single dated handoff for active work. Read
 2. **Run release smoke tests.** Test a real screenshot import with the
    configured GPT model, then deploy with the persistent disk and verify HTTPS
    sessions, SQLite persistence, uploads, Groups, and Admin.
-3. **Review and commit intentionally.** The current worktree contains broad
-   uncommitted feature work plus user-owned/unrelated files. Review scope,
-   stage only intended files, then commit/push from `main` or a deliberate
-   feature branch.
-4. **Finish release material.** Add real sample screenshots, set the live URL
+3. **Decide the release boundary.** Before merging or deploying, decide
+   whether passwordless runner login is acceptable for a closed beta; otherwise
+   add verified authentication, CSRF protection, and rate limits first.
+4. **Finish release material.** Add any extra visual samples, set the live URL
    and Codex session reference in README, and record the demo video.
 5. **Address production hardening if this becomes public.** Replace
    passwordless runner login, add rate limiting/CSRF protection, define upload
@@ -89,11 +90,11 @@ Last verified on 2026-07-18:
 
 ## Repository state
 
-- Branch: `main`
-- Last committed revision: `dc671c0` — `Document run history UI task`
+- Branch: `codex/runner-community-admin`
+- Last feature revision: `d51abab` — `feat: add groups, admin monitoring, and runner controls`
 - Remote: `origin` → `https://github.com/vishalagar/RunningCoach.git`
-- Worktree: intentionally dirty; do not assume all untracked files belong to
-  the current feature set.
+- Worktree: clean at handoff; preserve any later untracked files until their
+  scope is confirmed.
 - Deployment: not live.
 
 ## Important files
@@ -108,6 +109,7 @@ Last verified on 2026-07-18:
 | `frontend/src/main.jsx` / `api.js` | Hash routing/app state and all browser API calls. |
 | `frontend/src/pages/` | Runner, Groups, Settings, and Admin interfaces. |
 | `backend/.env.example` | Safe variable names and defaults; real values belong only in ignored `.env`. |
+| `backend/seed_sample_community.py` | Idempotent local demo community for Admin and Groups testing. |
 | `Dockerfile` / `render.yaml` | Production build and Render deployment starting point. |
 
 ## Start here next session
