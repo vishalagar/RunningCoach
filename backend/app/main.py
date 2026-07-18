@@ -12,7 +12,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from .config import get_settings
 from .db import Base, engine
-from .routers import auth, coach, goals, imports, plan, predictions, runs, users
+from .routers import admin, auth, coach, goals, groups, imports, plan, predictions, runs, users
 
 settings = get_settings()
 
@@ -42,7 +42,7 @@ if settings.app_env != "production":
         allow_headers=["*"],
     )
 
-for router in (auth.router, users.router, goals.router, runs.router, imports.router,
+for router in (auth.router, users.router, goals.router, runs.router, imports.router, groups.router, admin.router,
                plan.router, predictions.router, coach.router):
     app.include_router(router)
 

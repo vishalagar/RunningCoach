@@ -1,0 +1,25 @@
+# Render blueprint for PaceCoach: one Docker web service, SQLite + uploads on a
+# persistent disk. Set OPENAI_API_KEY in the Render dashboard (never in git).
+# Note: persistent disks need a paid instance; on the free tier remove `disk`
+# and set SEED_ON_START=1 to rebuild the demo account after each restart.
+services:
+  - type: web
+    name: pacecoach
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: pacecoach-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:////app/data/pacecoach.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SEED_ON_START
+        value: "1"

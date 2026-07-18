@@ -1,4 +1,4 @@
-"""GPT-5.6 screenshot extraction with defensive image preprocessing.
+"""GPT-5.6-luna screenshot extraction with defensive image preprocessing.
 
 Screenshots are resized/re-encoded before the model call so a batch of phone
 screenshots stays fast and cheap. Extraction never writes runs directly —
@@ -80,7 +80,7 @@ def preprocess_image(body: bytes) -> bytes:
 
 
 def extract_runs(images: list[bytes]) -> dict:
-    """Run GPT-5.6 vision over preprocessed screenshots; returns the review payload."""
+    """Run GPT-5.6-luna vision over preprocessed screenshots; returns the review payload."""
     settings = get_settings()
     if not settings.openai_api_key:
         raise ExtractionError("Screenshot import needs the AI service, which is not configured on this server.")
@@ -97,7 +97,12 @@ def extract_runs(images: list[bytes]) -> dict:
     try:
         from openai import OpenAI
 
-        response = OpenAI(api_key=settings.openai_api_key).responses.create(
+        client = OpenAI(
+            api_key=settings.openai_api_key,
+            timeout=settings.openai_timeout_seconds,
+            max_retries=settings.openai_max_retries,
+        )
+        response = client.responses.create(
             model=settings.openai_model,
             input=[{"role": "user", "content": content}],
             text={"format": {"type": "json_schema", "name": "screenshot_runs",

@@ -1,4 +1,4 @@
-"""The coach agent: a GPT-5.6 tool-calling loop with a deterministic safety net.
+"""The coach agent: a GPT-5.6-luna tool-calling loop with a deterministic safety net.
 
 Flow per trigger (initial / run_logged / checkin / user_request):
   1. Acquire the per-user lock so concurrent triggers cannot double-plan.
@@ -119,7 +119,11 @@ def _gpt_turn(
     try:
         from openai import OpenAI
 
-        client = OpenAI(api_key=settings.openai_api_key)
+        client = OpenAI(
+            api_key=settings.openai_api_key,
+            timeout=settings.openai_timeout_seconds,
+            max_retries=settings.openai_max_retries,
+        )
         snapshot = _state_snapshot(db, user, goal, trigger, runs, events, chat_message)
         response = _run_tool_loop(client, settings.openai_model, user, goal, db, snapshot)
         draft = _parse_result(response.output_text, chat_message)

@@ -6,6 +6,11 @@ import pytest
 _TMP_DIR = tempfile.mkdtemp(prefix="pacecoach-test-")
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{_TMP_DIR}/test.db")
 os.environ.setdefault("SECRET_KEY", "test-secret")
+# Test-only credentials are injected before app settings are imported.  The
+# suite never reads a developer's local admin secrets or calls an AI model.
+os.environ.setdefault("ADMIN_EMAILS", "admin@test.dev")
+os.environ.setdefault("ADMIN_PASSWORD", "test-admin-password")
+os.environ.setdefault("ADMIN_ACCESS_KEY", "test-admin-access-key")
 
 from app.agent import weather as weather_module  # noqa: E402
 from app.agent import loop as loop_module  # noqa: E402

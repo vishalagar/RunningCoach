@@ -29,7 +29,7 @@ def test_tool_continuations_retain_the_coach_instructions(monkeypatch):
     monkeypatch.setattr(loop.tools, "dispatch_tool", lambda *args, **kwargs: {"plan": None})
 
     user = SimpleNamespace(coach_personality="steady")
-    result = loop._run_tool_loop(client, "gpt-5.6", user, object(), object(), "state snapshot")
+    result = loop._run_tool_loop(client, "gpt-5.6-luna", user, object(), object(), "state snapshot")
 
     assert result is second
     assert len(responses.calls) == 2

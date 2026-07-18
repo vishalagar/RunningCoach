@@ -19,6 +19,21 @@ class UserUpdateIn(BaseModel):
     coach_personality: str | None = None
 
 
+class DeleteAccountIn(BaseModel):
+    """A deliberate confirmation prevents a one-click irreversible deletion."""
+
+    confirmation_email: str = Field(
+        min_length=3,
+        max_length=255,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    )
+
+
+class AdminUnlockIn(BaseModel):
+    password: str = Field(min_length=1, max_length=1024)
+    access_key: str = Field(min_length=1, max_length=1024)
+
+
 class GoalIn(BaseModel):
     race_name: str = Field(min_length=2, max_length=160)
     distance_km: float = Field(gt=1, le=100)
@@ -54,6 +69,15 @@ class ImportedRunIn(BaseModel):
 
 class ImportConfirmIn(BaseModel):
     runs: list[ImportedRunIn] = Field(max_length=40)
+
+
+class GroupCreateIn(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
+
+
+class GroupJoinIn(BaseModel):
+    invite_code: str = Field(min_length=4, max_length=16)
 
 
 class UserOut(BaseModel):
@@ -158,3 +182,48 @@ class CoachTurnOut(BaseModel):
     plan_changed: bool
     chat_reply: str | None = None
     engine: str
+
+
+class GroupSummaryOut(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    invite_code: str | None
+    leader_id: int
+    leader_name: str
+    member_count: int
+    role: str
+    created_at: datetime
+
+
+class GroupMemberStatsOut(BaseModel):
+    user_id: int
+    name: str
+    city: str
+    role: str
+    joined_at: datetime
+    weekly_distance_km: float
+    runs_last_7_days: int
+    distance_last_30_days: float
+    active_goal_name: str | None
+    active_goal_race_date: date | None
+    goal_days_remaining: int | None
+    latest_prediction_seconds: int | None
+    latest_prediction_confidence: str | None
+
+
+class GroupDetailOut(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    invite_code: str | None
+    leader_id: int
+    leader_name: str
+    created_at: datetime
+    is_leader: bool
+    member_count: int
+    members: list[GroupMemberStatsOut]
+
+
+class GroupInviteOut(BaseModel):
+    invite_code: str

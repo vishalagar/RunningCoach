@@ -10,8 +10,13 @@ from __future__ import annotations
 import random
 from datetime import date, datetime, time, timedelta
 
+from app.agent import loop as agent_loop
 from app.agent.loop import run_coach_agent
 from app.db import Base, SessionLocal, engine
+
+# Seeding replays ~4 agent turns; force the deterministic planner so a
+# configured OPENAI_API_KEY never turns a reseed into billable GPT calls.
+agent_loop._gpt_turn = lambda *args, **kwargs: None
 from app.models import ChatMessage, CoachNote, Goal, Plan, PlannedWorkout, Prediction, Run, ScreenshotImport, User
 
 DEMO_EMAIL = "demo@pacecoach.app"
